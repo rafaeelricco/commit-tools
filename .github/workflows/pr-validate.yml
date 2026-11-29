@@ -1,6 +1,7 @@
 name: PR Validate
 
 on:
+  workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened]
 
@@ -10,9 +11,9 @@ concurrency:
 
 jobs:
   checks:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     name: Validate (typecheck, format, build, test)
-    runs-on: r1cco-ci
+    runs-on: commit-tools-ci-canary
     permissions:
       contents: read
     env:
@@ -48,9 +49,9 @@ jobs:
         run: pnpm test
 
   lint:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     name: Cognitive complexity
-    runs-on: r1cco-ci
+    runs-on: commit-tools-ci-canary
     permissions:
       contents: read
     steps:
@@ -74,7 +75,7 @@ jobs:
   publish-preview:
     if: github.event.pull_request.head.repo.full_name == github.repository
     name: Publish preview
-    runs-on: r1cco-ci
+    runs-on: commit-tools-ci-canary
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
